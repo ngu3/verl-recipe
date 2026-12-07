@@ -134,6 +134,10 @@ else
   export VERL_REFILL_AFTER_SAMPLE="${VERL_REFILL_AFTER_SAMPLE:-0}"
 fi
 export VERL_SANDBOX_LOOKAHEAD="${VERL_SANDBOX_LOOKAHEAD:-1}"
+export VERL_SANDBOX_LOOKAHEAD_NONBLOCK="${VERL_SANDBOX_LOOKAHEAD_NONBLOCK-1}"
+export VERL_SANDBOX_LOOKAHEAD_DEPTH="${VERL_SANDBOX_LOOKAHEAD_DEPTH-3}"
+export VERL_SANDBOX_MAX_HANDED_OUT="${VERL_SANDBOX_MAX_HANDED_OUT-6}"
+export VERL_SANDBOX_LOOKAHEAD_FRAC_ACCOUNTING="${VERL_SANDBOX_LOOKAHEAD_FRAC_ACCOUNTING-1}"
 export SANDBOX_EVAL_REPLICAS="${SANDBOX_EVAL_REPLICAS:-1}"
 # A per-run id lets the trainer's warm pools serve the rollout workers' sandboxes, keeps them separate from other jobs
 # in the namespace, and is what the reaper selects on after a crash (see README).
@@ -233,8 +237,11 @@ AGENT_OVERRIDES=(
   "reward.custom_reward_function.path=pkg://uni_agent.framework.task_runner"
   "reward.custom_reward_function.name=score_from_runner_result"
 )
-# Only forward optional sandbox/node-selector env vars when set, so unset vars do not arrive as "".
-for _opt_var in SANDBOX_NAMESPACE SANDBOX_RUN_ID NODE_SELECTOR_KEY NODE_SELECTOR_VAL; do
+# Only forward optional sandbox/lookahead/node-selector env vars when set, so unset vars do not arrive as "".
+for _opt_var in \
+  VERL_SANDBOX_LOOKAHEAD_NONBLOCK VERL_SANDBOX_LOOKAHEAD_DEPTH \
+  VERL_SANDBOX_MAX_HANDED_OUT VERL_SANDBOX_LOOKAHEAD_FRAC_ACCOUNTING \
+  SANDBOX_NAMESPACE SANDBOX_RUN_ID NODE_SELECTOR_KEY NODE_SELECTOR_VAL; do
   if [[ "${!_opt_var:-}" == *"'"* ]]; then
     echo "ERROR: ${_opt_var} must not contain a single quote (it is passed as a quoted Hydra override)." >&2
     exit 1
